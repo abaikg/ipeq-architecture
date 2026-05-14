@@ -1,0 +1,446 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id             String         @id @default(cuid())
+  titleRu        String
+  titleEn        String?
+  titleKg        String?
+  descriptionRu  String
+  descriptionEn  String?
+  descriptionKg  String?
+  cityRu         String
+  cityEn         String?
+  cityKg         String?
+  year           String?        @default("2024")
+  coverImage     String
+  categoryId     String?
+  category       Category?      @relation(fields: [categoryId], references: [id])
+  images         ProjectImage[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([categoryId])
+  @@index([createdAt])
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  nameRu    String
+  nameEn    String?
+  nameKg    String?
+  projects  Project[]
+  createdAt DateTime  @default(now())
+}
+
+model ProjectImage {
+  id        String   @id @default(cuid())
+  url       String
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Lead {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  comment   String?
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+model SiteSettings {
+  id          String   @id @default("global")
+  
+  // SEO Extended
+  metaTitleRu String? @default("IPEQ Architecture | Ландшафтный дизайн и архитектура")
+  metaTitleEn String?
+  metaTitleKg String?
+  metaDescRu  String? @default("Премиальное архитектурное бюро в Бишкеке. Ландшафтный дизайн, проектирование резиденций и общественных пространств.")
+  metaDescEn  String?
+  metaDescKg  String?
+  metaKeywordsRu String? @default("архитектура, ландшафтный дизайн, бишкек, проектирование, ipeq")
+  metaKeywordsEn String?
+  metaKeywordsKg String?
+  ogImage     String? @default("https://images.unsplash.com/photo-1449034446853-66c86144b0ad?auto=format&fit=crop&w=1200&q=80")
+
+  // Hero & Floating Card
+  heroTitleRu String?
+  heroTitleEn String?
+  heroTitleKg String?
+  heroSubRu   String?
+  heroSubEn   String?
+  heroSubKg   String?
+  heroImage   String?  @default("/images/hero-new.png")
+  badgeRu     String?  @default("Premium Studio")
+  badgeEn     String?
+  badgeKg     String?
+  standardLabelRu String? @default("Наш стандарт")
+  standardLabelEn String?
+  standardLabelKg String?
+  standardTextRu  String? @default("«Превращаем ландшафт в искусство»")
+  standardTextEn  String?
+  standardTextKg  String?
+  projectsCount   String? @default("100+")
+  
+  // About
+  aboutTitleRu String?
+  aboutTitleEn String?
+  aboutTitleKg String?
+  aboutDescRu  String?
+  aboutDescEn  String?
+  aboutDescKg  String?
+  aboutImage   String?  @default("/images/about-main.png")
+  
+  // About Stats (3 items)
+  aboutStat1Val String? @default("50+")
+  aboutStat1LblRu String? @default("Проектов")
+  aboutStat1LblEn String?
+  aboutStat1LblKg String?
+  
+  aboutStat2Val String? @default("10+")
+  aboutStat2LblRu String? @default("Лет опыта")
+  aboutStat2LblEn String?
+  aboutStat2LblKg String?
+  
+  aboutStat3Val String? @default("100%")
+  aboutStat3LblRu String? @default("Качество")
+  aboutStat3LblEn String?
+  aboutStat3LblKg String?
+
+  // About List (3 items)
+  aboutList1Ru String? @default("Индивидуальный подход")
+  aboutList1En String?
+  aboutList1Kg String?
+  aboutList2Ru String? @default("Современные технологии")
+  aboutList2En String?
+  aboutList2Kg String?
+  aboutList3Ru String? @default("Гарантия на работы")
+  aboutList3En String?
+  aboutList3Kg String?
+
+  // Services Section Header
+  servicesTitleRu String? @default("Наши компетенции")
+  servicesTitleEn String?
+  servicesTitleKg String?
+  servicesSubRu   String? @default("Наши услуги")
+  servicesSubEn   String?
+  servicesSubKg   String?
+  servicesDescRu  String?
+  servicesDescEn  String?
+  servicesDescKg  String?
+
+  // Projects Section Header
+  projectsTitleRu String? @default("Portfolio")
+  projectsTitleEn String?
+  projectsTitleKg String?
+  projectsSubRu   String? @default("Проекты")
+  projectsSubEn   String?
+  projectsSubKg   String?
+  projectsDescRu  String?
+  projectsDescEn  String?
+  projectsDescKg  String?
+
+  // Features Section Header
+  featuresTitleRu String? @default("Наши ценности")
+  featuresTitleEn String?
+  featuresTitleKg String?
+  featuresSubRu   String? @default("Почему выбирают Ipeq")
+  featuresSubEn   String?
+  featuresSubKg   String?
+
+  // Features Cards (4 cards)
+  feat1TitleRu String? @default("Под ключ")
+  feat1TitleEn String?
+  feat1TitleKg String?
+  feat1DescRu  String? @default("Полный цикл работ от идеи до реализации.")
+  feat1DescEn  String?
+  feat1DescKg  String?
+  
+  feat2TitleRu String? @default("Опыт")
+  feat2TitleEn String?
+  feat2TitleKg String?
+  feat2DescRu  String? @default("Более 10 лет на рынке архитектурных услуг.")
+  feat2DescEn  String?
+  feat2DescKg  String?
+  
+  feat3TitleRu String? @default("Качество")
+  feat3TitleEn String?
+  feat3TitleKg String?
+  feat3DescRu  String? @default("Используем только лучшие материалы и решения.")
+  feat3DescEn  String?
+  feat3DescKg  String?
+  
+  feat4TitleRu String? @default("Команда")
+  feat4TitleEn String?
+  feat4TitleKg String?
+  feat4DescRu  String? @default("Профессионалы, влюбленные в свое дело.")
+  feat4DescEn  String?
+  feat4DescKg  String?
+
+  feat5TitleRu String? @default("Гарантия")
+  feat5TitleEn String?
+  feat5TitleKg String?
+  feat5DescRu  String? @default("Предоставляем долгосрочную гарантию на все работы.")
+  feat5DescEn  String?
+  feat5DescKg  String?
+
+  // Contact Section Header
+  contactTitleRu String? @default("Контакты")
+  contactTitleEn String?
+  contactTitleKg String?
+  contactSubRu   String? @default("Оставить заявку")
+  contactSubEn   String?
+  contactSubKg   String?
+
+  // CTA
+  ctaTitleRu String? @default("Готовы начать проект?")
+  ctaTitleEn String?
+  ctaTitleKg String?
+  ctaSubRu   String? @default("Давайте создадим пространство вместе")
+  ctaSubEn   String?
+  ctaSubKg   String?
+
+  // Global Contacts
+  phone       String?
+  email       String?
+  addressRu   String?
+  addressEn   String?
+  addressKg   String?
+  instagram   String?
+  mapUrl      String?  @default("https://maps.google.com")
+  copyrightRu String? @default("Все права защищены")
+  copyrightEn String?
+  copyrightKg String?
+  
+  // Materials Section
+  mat1TitleRu String? @default("Древесина лиственницы")
+  mat1TitleEn String?
+  mat1TitleKg String?
+  mat1DescRu  String? @default("Основной материал для конструкций")
+  mat1DescEn  String?
+  mat1DescKg  String?
+
+  mat2TitleRu String? @default("Нержавеющая сталь")
+  mat2TitleEn String?
+  mat2TitleKg String?
+  mat2DescRu  String? @default("Контактные части, горки")
+  mat2DescEn  String?
+  mat2DescKg  String?
+
+  mat3TitleRu String? @default("Оцинкованная сталь")
+  mat3TitleEn String?
+  mat3TitleKg String?
+  mat3DescRu  String? @default("Соединительные элементы")
+  mat3DescEn  String?
+  mat3DescKg  String?
+
+  mat4TitleRu String? @default("Армированные канаты")
+  mat4TitleEn String?
+  mat4TitleKg String?
+  mat4DescRu  String? @default("Подвесные элементы")
+  mat4DescEn  String?
+  mat4DescKg  String?
+
+  mat5TitleRu String? @default("HPL-панели")
+  mat5TitleEn String?
+  mat5TitleKg String?
+  mat5DescRu  String? @default("Декоративные элементы")
+  mat5DescEn  String?
+  mat5DescKg  String?
+
+  mat6TitleRu String? @default("Радужные панели")
+  mat6TitleEn String?
+  mat6TitleKg String?
+  mat6DescRu  String? @default("Декоративные и интерактивные элементы")
+  mat6DescEn  String?
+  mat6DescKg  String?
+
+  // WorkSteps Section
+  step1TitleRu String? @default("Консультация")
+  step1TitleEn String?
+  step1TitleKg String?
+  step1DescRu  String? @default("Обсуждаем ваши пожелания и задачи")
+  step1DescEn  String?
+  step1DescKg  String?
+
+  step2TitleRu String? @default("Анализ объекта")
+  step2TitleEn String?
+  step2TitleKg String?
+  step2DescRu  String? @default("Изучаем территорию и особенности")
+  step2DescEn  String?
+  step2DescKg  String?
+
+  step3TitleRu String? @default("Проектирование")
+  step3TitleEn String?
+  step3TitleKg String?
+  step3DescRu  String? @default("Создаем концепцию и чертежи")
+  step3DescEn  String?
+  step3DescKg  String?
+
+  step4TitleRu String? @default("Согласование")
+  step4TitleEn String?
+  step4TitleKg String?
+  step4DescRu  String? @default("Финальные правки и утверждение")
+  step4DescEn  String?
+  step4DescKg  String?
+
+  step5TitleRu String? @default("Реализация")
+  step5TitleEn String?
+  step5TitleKg String?
+  step5DescRu  String? @default("Строительство и монтаж")
+  step5DescEn  String?
+  step5DescKg  String?
+
+  step6TitleRu String? @default("Сдача объекта")
+  step6TitleEn String?
+  step6TitleKg String?
+  step6DescRu  String? @default("Передача готового проекта")
+  step6DescEn  String?
+  step6DescKg  String?
+
+  // Advantages Section
+  adv1TitleRu String? @default("Полный цикл работ")
+  adv1TitleEn String?
+  adv1TitleKg String?
+  adv1DescRu  String? @default("От первой концепции до сдачи готового объекта")
+  adv1DescEn  String?
+  adv1DescKg  String?
+
+  adv2TitleRu String? @default("Экономия времени")
+  adv2TitleEn String?
+  adv2TitleKg String?
+  adv2DescRu  String? @default("Единая команда дизайнеров и строителей")
+  adv2DescEn  String?
+  adv2DescKg  String?
+
+  adv3TitleRu String? @default("Комплексный подход")
+  adv3TitleEn String?
+  adv3TitleKg String?
+  adv3DescRu  String? @default("Учитываем всё: архитектуру и бюджет")
+  adv3DescEn  String?
+  adv3DescKg  String?
+
+  adv4TitleRu String? @default("Дизайн + функциональность")
+  adv4TitleEn String?
+  adv4TitleKg String?
+  adv4DescRu  String? @default("Пространства, удобные в использовании")
+  adv4DescEn  String?
+  adv4DescKg  String?
+
+  adv5TitleRu String? @default("Индивидуальные решения")
+  adv5TitleEn String?
+  adv5TitleKg String?
+  adv5DescRu  String? @default("Мы не используем шаблоны")
+  adv5DescEn  String?
+  adv5DescKg  String?
+
+  // Form Status & Buttons
+  formSuccessRu String? @default("Спасибо! Мы свяжемся с вами в ближайшее время.")
+  formSuccessEn String?
+  formSuccessKg String?
+  formErrorRu   String? @default("Произошла ошибка. Попробуйте позже.")
+  formErrorEn   String?
+  formErrorKg   String?
+  callbackBtnRu String? @default("Заказать звонок")
+  callbackBtnEn String?
+  callbackBtnKg String?
+
+  // Icons for Features section (Lucide icon name strings)
+  feat1Icon String? @default("PenTool")
+  feat2Icon String? @default("Award")
+  feat3Icon String? @default("ShieldCheck")
+  feat4Icon String? @default("HeartHandshake")
+  feat5Icon String? @default("Star")
+
+  // Icons for WorkSteps section
+  step1Icon String? @default("MessageSquare")
+  step2Icon String? @default("Search")
+  step3Icon String? @default("Lightbulb")
+  step4Icon String? @default("FileCheck")
+  step5Icon String? @default("Hammer")
+  step6Icon String? @default("CheckCircle2")
+
+  // Icons for Advantages section
+  adv1Icon String? @default("Layers")
+  adv2Icon String? @default("Clock")
+  adv3Icon String? @default("Compass")
+  adv4Icon String? @default("Palette")
+  adv5Icon String? @default("Fingerprint")
+
+  // Material images (editable URLs replacing hardcoded paths)
+  mat1Image String? @default("/images/materials/larch.png")
+  mat2Image String? @default("/images/materials/stainless.png")
+  mat3Image String? @default("/images/materials/galvanized.png")
+  mat4Image String? @default("/images/materials/rope.png")
+  mat5Image String? @default("/images/materials/hpl.png")
+  mat6Image String? @default("/images/materials/rainbow.png")
+
+  // Footer links JSON ([{titleRu, titleKg, href}])
+  footerCatalogLinksJson String? @default("[]")
+  footerAboutLinksJson   String? @default("[]")
+
+  updatedAt   DateTime @updatedAt
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  nameRu    String
+  nameKg    String?
+  textRu    String
+  textKg    String?
+  role      String?
+  avatar    String?
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([order])
+}
+
+model Faq {
+  id         String   @id @default(cuid())
+  questionRu String
+  questionKg String?
+  answerRu   String
+  answerKg   String?
+  order      Int      @default(0)
+  published  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@index([order])
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  titleRu     String
+  titleEn     String?
+  titleKg     String?
+  descRu      String
+  descEn      String?
+  descKg      String?
+  detailsRu   String?
+  detailsEn   String?
+  detailsKg   String?
+  iconName    String   @default("Map")
+  imageUrl    String?
+  category    String   @default("Classic")
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
