@@ -69,7 +69,7 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
       const res = await updateProject(id, payload);
       if (res.success) {
         setStatus({ type: 'success', message: 'Проект успешно обновлён!' });
-        setTimeout(() => router.push('/admin/projects'), 1200);
+        setTimeout(() => router.push('/system/projects'), 1200);
       } else {
         setStatus({ type: 'error', message: res.error || 'Произошла ошибка' });
       }
@@ -97,7 +97,7 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
           <p className="text-gray-500 font-medium text-sm">Изменение существующего кейса</p>
         </div>
         <Link
-          href="/admin/projects"
+          href="/system/projects"
           className="p-4 rounded-2xl bg-white border border-gray-100 text-gray-400 hover:text-primary-dark transition-all shadow-sm"
         >
           <X size={24} />
@@ -154,7 +154,7 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
               <h2 className="text-sm font-black uppercase tracking-widest">Категория</h2>
             </div>
             <Link
-              href="/admin/categories"
+              href="/system/categories"
               className="text-xs font-bold text-primary-base hover:underline uppercase tracking-widest"
             >
               Управление категориями

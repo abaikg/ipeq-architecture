@@ -1,4 +1,4 @@
-import '../[locale]/globals.css';
+﻿import '../[locale]/globals.css';
 import { Montserrat } from 'next/font/google';
 
 const montserrat = Montserrat({
@@ -14,10 +14,10 @@ export const metadata = {
 };
 
 /**
- * Root layout for the entire /admin section.
+ * Root layout for the entire /system section.
  * Intentionally bare — does NOT render the sidebar.
  * The dashboard sidebar lives in `(dashboard)/layout.tsx` so that
- * `/admin/login` does not inherit it.
+ * `/system/login` does not inherit it.
  */
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (

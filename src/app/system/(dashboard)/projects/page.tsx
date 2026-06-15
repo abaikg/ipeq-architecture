@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { getProjects, deleteProject } from '@/lib/actions/projects';
@@ -67,7 +67,7 @@ export default function ProjectsList() {
         </div>
 
         <Link
-          href="/admin/add-project"
+          href="/system/add-project"
           className="flex items-center gap-3 bg-primary-base text-white px-6 py-3.5 rounded-2xl font-bold uppercase text-xs tracking-widest hover:bg-primary-dark transition-all shadow-xl shadow-primary-base/20"
         >
           <Plus size={18} />
@@ -112,7 +112,7 @@ export default function ProjectsList() {
           icon={<Briefcase size={28} />}
           action={
             <Link
-              href="/admin/add-project"
+              href="/system/add-project"
               className="flex items-center gap-3 bg-primary-base text-white px-6 py-3.5 rounded-xl font-bold uppercase text-xs tracking-widest hover:bg-primary-dark transition-all shadow-lg shadow-primary-base/20"
             >
               <Plus size={18} />
@@ -185,7 +185,7 @@ export default function ProjectsList() {
                     <ExternalLink size={18} />
                   </Link>
                   <Link
-                    href={`/admin/projects/edit/${project.id}`}
+                    href={`/system/projects/edit/${project.id}`}
                     aria-label="Редактировать"
                     className="p-3 sm:p-3.5 rounded-xl bg-gray-50 text-gray-400 hover:text-primary-base hover:bg-primary-base/10 transition-all"
                   >

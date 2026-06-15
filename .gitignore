@@ -48,7 +48,9 @@ prisma/*.db-shm
 prisma/*.db-wal
 
 # Uploaded user files (stays on server, not in git)
-public/uploads/
+# Track the directory itself (.gitkeep) but ignore its contents.
+public/uploads/*
+!public/uploads/.gitkeep
 
 # OS
 Thumbs.db

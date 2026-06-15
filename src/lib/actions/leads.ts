@@ -1,8 +1,9 @@
-'use server';
+﻿'use server';
 
 import prisma from '@/lib/db/prisma';
 import { revalidatePath } from 'next/cache';
 import { leadSchema } from '@/lib/schemas';
+import { sendLeadNotification } from '@/lib/email';
 
 export async function submitLead(data: { name: string; phone: string; comment?: string }) {
   const parsed = leadSchema.safeParse(data);
@@ -44,8 +45,13 @@ export async function submitLead(data: { name: string; phone: string; comment?: 
       }
     }
 
-    revalidatePath('/admin');
-    
+    // 3. Send email notification (if configured)
+    sendLeadNotification({ name, phone, comment, createdAt: lead.createdAt }).catch(
+      (err) => console.error('[email] Lead notification error:', err)
+    );
+
+    revalidatePath('/system');
+
     return { success: true, lead };
   } catch (error) {
     console.error('Lead submission error:', error);

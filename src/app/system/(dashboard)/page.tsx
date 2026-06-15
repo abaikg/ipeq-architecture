@@ -1,4 +1,4 @@
-import prisma from '@/lib/db/prisma';
+﻿import prisma from '@/lib/db/prisma';
 import {
   Briefcase,
   TrendingUp,
@@ -46,7 +46,7 @@ export default async function AdminDashboard() {
           {errorMessage}
         </pre>
         <Link
-          href="/admin"
+          href="/system"
           className="inline-flex mt-6 px-6 py-3.5 bg-rose-600 text-white rounded-xl font-bold uppercase text-xs tracking-widest shadow-xl shadow-rose-600/20 hover:bg-rose-700 transition-all"
         >
           Попробовать обновить
@@ -83,7 +83,7 @@ export default async function AdminDashboard() {
           icon={<Briefcase size={22} />}
           trend="Портфолио"
           color="emerald"
-          href="/admin/projects"
+          href="/system/projects"
         />
         <StatCard
           title="Активных услуг"
@@ -91,7 +91,7 @@ export default async function AdminDashboard() {
           icon={<Settings size={22} />}
           trend="Сервисы"
           color="blue"
-          href="/admin/services"
+          href="/system/services"
         />
         <StatCard
           title="Категорий"
@@ -99,7 +99,7 @@ export default async function AdminDashboard() {
           icon={<FolderTree size={22} />}
           trend="Группировка"
           color="indigo"
-          href="/admin/categories"
+          href="/system/categories"
         />
       </div>
 
@@ -117,17 +117,17 @@ export default async function AdminDashboard() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           <QuickAction
-            href="/admin/add-project"
+            href="/system/add-project"
             label="Добавить проект"
             icon={<PlusCircle size={20} />}
           />
           <QuickAction
-            href="/admin/content"
+            href="/system/content"
             label="Изменить контент"
             icon={<FileText size={20} />}
           />
           <QuickAction
-            href="/admin/services"
+            href="/system/services"
             label="Управление услугами"
             icon={<Settings size={20} />}
           />
@@ -145,7 +145,7 @@ export default async function AdminDashboard() {
           </p>
         </div>
         <Link
-          href="/admin/add-project"
+          href="/system/add-project"
           className="inline-flex items-center justify-center gap-3 px-6 py-3.5 bg-primary-base text-white rounded-xl font-bold uppercase text-xs tracking-widest hover:bg-primary-dark transition-all shadow-xl shadow-primary-base/20 self-start md:self-auto"
         >
           <PlusCircle size={18} />

@@ -1,4 +1,4 @@
-import createMiddleware from 'next-intl/middleware';
+﻿import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
 import { getSessionFromRequest } from './lib/auth';
@@ -17,14 +17,14 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 2) Protect /admin/* — redirect to /admin/login if no session
-  if (pathname.startsWith('/admin')) {
-    if (pathname === '/admin/login') {
+  // 2) Protect /system/* — redirect to /system/login if no session
+  if (pathname.startsWith('/system')) {
+    if (pathname === '/system/login') {
       return NextResponse.next();
     }
     const session = await getSessionFromRequest(request);
     if (!session) {
-      const loginUrl = new URL('/admin/login', request.url);
+      const loginUrl = new URL('/system/login', request.url);
       loginUrl.searchParams.set('from', pathname);
       return NextResponse.redirect(loginUrl);
     }
@@ -46,7 +46,7 @@ export const config = {
     '/((?!api|admin|_next|_vercel|.*\\..*).*)',
     '/(ru|kg)/:path*',
     // Admin + uploads must match too so we can guard them
-    '/admin/:path*',
+    '/system/:path*',
     '/api/upload/:path*',
   ],
 };

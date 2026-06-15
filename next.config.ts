@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 64, 96, 128, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
+      // ── Demo / placeholder images ──────────────────────────────────────────
       {
         protocol: 'https',
         hostname: 'images.unsplash.com',
@@ -20,6 +21,23 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'i.pravatar.cc',
+      },
+      // ── Supabase Storage (production uploads) ──────────────────────────────
+      // Covers *.supabase.co and *.supabase.in for all hosted projects.
+      {
+        protocol: 'https',
+        hostname: '*.supabase.co',
+        pathname: '/storage/v1/object/public/**',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.supabase.in',
+        pathname: '/storage/v1/object/public/**',
+      },
+      // ── Cloudinary (optional alternative) ─────────────────────────────────
+      {
+        protocol: 'https',
+        hostname: 'res.cloudinary.com',
       },
     ],
   },

@@ -75,8 +75,8 @@ export default function Projects({ initialData, settings }: { initialData?: { pr
             {title}
           </motion.h2>
           
-          <Link 
-            href={`/${locale}#projects`} 
+          <Link
+            href="/projects"
             className="text-[10px] font-bold text-gray-400 hover:text-primary-base uppercase tracking-[0.2em] transition-colors"
           >
             {t('all_projects')}

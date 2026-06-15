@@ -1,4 +1,4 @@
-'use server';
+﻿'use server';
 
 import prisma from '@/lib/db/prisma';
 import { revalidatePath } from 'next/cache';
@@ -42,7 +42,7 @@ export async function createCategory(formData: FormData) {
       },
     });
 
-    revalidatePath('/admin');
+    revalidatePath('/system');
     return { success: true };
   } catch (error) {
     console.error('Failed to create category:', error);
@@ -73,7 +73,7 @@ export async function updateCategory(id: string, formData: FormData) {
       },
     });
 
-    revalidatePath('/admin');
+    revalidatePath('/system');
     return { success: true };
   } catch (error) {
     console.error('Failed to update category:', error);
@@ -96,7 +96,7 @@ export async function deleteCategory(id: string) {
       where: { id }
     });
 
-    revalidatePath('/admin');
+    revalidatePath('/system');
     return { success: true };
   } catch (error) {
     console.error('Failed to delete category:', error);

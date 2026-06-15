@@ -1,4 +1,4 @@
-'use server';
+﻿'use server';
 
 import prisma from '@/lib/db/prisma';
 import { revalidatePath } from 'next/cache';
@@ -46,7 +46,7 @@ export async function createTestimonial(formData: FormData) {
       },
     });
 
-    revalidatePath('/admin/testimonials');
+    revalidatePath('/system/testimonials');
     return { success: true };
   } catch (error) {
     console.error('Failed to create testimonial:', error);
@@ -85,7 +85,7 @@ export async function updateTestimonial(id: string, formData: FormData) {
       },
     });
 
-    revalidatePath('/admin/testimonials');
+    revalidatePath('/system/testimonials');
     return { success: true };
   } catch (error) {
     console.error('Failed to update testimonial:', error);
@@ -96,7 +96,7 @@ export async function updateTestimonial(id: string, formData: FormData) {
 export async function deleteTestimonial(id: string) {
   try {
     await prisma.testimonial.delete({ where: { id } });
-    revalidatePath('/admin/testimonials');
+    revalidatePath('/system/testimonials');
     return { success: true };
   } catch (error) {
     console.error('Failed to delete testimonial:', error);
@@ -114,7 +114,7 @@ export async function toggleTestimonialPublished(id: string) {
       data: { published: !item.published },
     });
 
-    revalidatePath('/admin/testimonials');
+    revalidatePath('/system/testimonials');
     return { success: true };
   } catch (error) {
     console.error('Failed to toggle testimonial:', error);

@@ -10,6 +10,7 @@ import {
   Image as ImageIcon, Loader2, Briefcase, FolderRoot,
   Zap, Search, ShieldCheck, X, Phone, Mail, MapPin, Sparkles, Trophy, Hash
 } from 'lucide-react';
+import { InstagramIcon } from '@/components/ui/InstagramIcon';
 
 // Reusable Input Component
 const InputField = ({ 
@@ -210,7 +211,7 @@ export default function ContentEditor() {
                   // toggle visibility
                   iframe.classList.toggle('hidden');
                 } else {
-                  window.open('/admin/preview', '_blank');
+                  window.open('/system/preview', '_blank');
                 }
               }}
               className="flex items-center gap-3 bg-white text-primary-dark px-6 py-3.5 rounded-xl font-black text-[10px] tracking-widest hover:bg-gray-50 transition-all border"
@@ -380,6 +381,7 @@ export default function ContentEditor() {
             <div className="space-y-8">
               <InputField label="Номер телефона" fieldKey="phone" value={settings.phone} onChange={updateField} icon={<Phone size={12} strokeWidth={2.5} />} />
               <InputField label="Email" fieldKey="email" value={settings.email} onChange={updateField} icon={<Mail size={12} strokeWidth={2.5} />} />
+              <InputField label="Instagram" fieldKey="instagram" value={settings.instagram} onChange={updateField} icon={<InstagramIcon size={12} strokeWidth={2.5} />} />
               <InputField label="Адрес" fieldKey={l('address')} value={settings[l('address')]} onChange={updateField} icon={<MapPin size={12} strokeWidth={2.5} />} textarea />
             </div>
             <div className="space-y-8">

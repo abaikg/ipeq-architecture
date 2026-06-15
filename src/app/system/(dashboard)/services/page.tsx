@@ -209,9 +209,25 @@ export default function ServicesManager() {
                 </div>
               ) : (
                 <div className="p-5 sm:p-6 md:p-8 flex items-center gap-4 sm:gap-6 md:gap-8 group">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-2xl bg-gray-50 flex items-center justify-center text-primary-base group-hover:bg-primary-base group-hover:text-white transition-all duration-300 shadow-sm border border-gray-100 flex-shrink-0">
-                    <IconRenderer name={service.iconName} size={28} />
-                  </div>
+                  {/* Image preview (or icon if no image) */}
+                  {service.imageUrl ? (
+                    <div className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 flex-shrink-0 shadow-sm">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={service.imageUrl}
+                        alt={service.titleRu}
+                        className="absolute inset-0 w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                      <div className="absolute bottom-1 right-1 w-7 h-7 rounded-lg bg-white/95 text-primary-base flex items-center justify-center shadow-md backdrop-blur-sm">
+                        <IconRenderer name={service.iconName} size={14} />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-2xl bg-gray-50 flex items-center justify-center text-primary-base group-hover:bg-primary-base group-hover:text-white transition-all duration-300 shadow-sm border border-gray-100 flex-shrink-0">
+                      <IconRenderer name={service.iconName} size={28} />
+                    </div>
+                  )}
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base sm:text-lg md:text-xl font-black text-primary-dark uppercase tracking-tight mb-1 truncate">
                       {service.titleRu}

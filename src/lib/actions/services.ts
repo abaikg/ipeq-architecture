@@ -1,4 +1,4 @@
-'use server';
+﻿'use server';
 
 import prisma from '@/lib/db/prisma';
 import { revalidatePath } from 'next/cache';
@@ -17,25 +17,29 @@ export async function getServices() {
 }
 
 export async function createService(formData: FormData) {
+  // Normalize: FormData.get returns null for missing fields; Zod .optional() rejects null.
+  const s = (k: string) => (formData.get(k) as string | null) ?? '';
   const raw = {
-    titleRu: formData.get('titleRu') as string,
-    titleEn: formData.get('titleEn') as string,
-    titleKg: formData.get('titleKg') as string,
-    descRu: formData.get('descRu') as string,
-    descEn: formData.get('descEn') as string,
-    descKg: formData.get('descKg') as string,
-    detailsRu: formData.get('detailsRu') as string,
-    detailsEn: formData.get('detailsEn') as string,
-    detailsKg: formData.get('detailsKg') as string,
-    iconName: (formData.get('iconName') as string) || 'Map',
-    imageUrl: formData.get('imageUrl') as string,
-    category: (formData.get('category') as string) || 'Classic',
+    titleRu: s('titleRu'),
+    titleEn: s('titleEn'),
+    titleKg: s('titleKg'),
+    descRu: s('descRu'),
+    descEn: s('descEn'),
+    descKg: s('descKg'),
+    detailsRu: s('detailsRu'),
+    detailsEn: s('detailsEn'),
+    detailsKg: s('detailsKg'),
+    iconName: s('iconName') || 'Map',
+    imageUrl: s('imageUrl'),
+    category: s('category') || 'Classic',
   };
 
   const parsed = serviceSchema.safeParse(raw);
   if (!parsed.success) {
-    const msg = parsed.error.issues[0]?.message ?? 'Некорректные данные';
-    return { success: false, error: msg };
+    const issue = parsed.error.issues[0];
+    const field = issue?.path?.join('.') ?? '';
+    const msg = issue?.message ?? 'Некорректные данные';
+    return { success: false, error: field ? `${field}: ${msg}` : msg };
   }
 
   try {
@@ -57,7 +61,7 @@ export async function createService(formData: FormData) {
 
     revalidatePath('/', 'layout');
     revalidatePath('/[locale]', 'layout');
-    revalidatePath('/admin/services', 'page');
+    revalidatePath('/system/services', 'page');
     return { success: true };
   } catch (error) {
     console.error('Failed to create service:', error);
@@ -66,25 +70,28 @@ export async function createService(formData: FormData) {
 }
 
 export async function updateService(id: string, formData: FormData) {
+  const s = (k: string) => (formData.get(k) as string | null) ?? '';
   const raw = {
-    titleRu: formData.get('titleRu') as string,
-    titleEn: formData.get('titleEn') as string,
-    titleKg: formData.get('titleKg') as string,
-    descRu: formData.get('descRu') as string,
-    descEn: formData.get('descEn') as string,
-    descKg: formData.get('descKg') as string,
-    detailsRu: formData.get('detailsRu') as string,
-    detailsEn: formData.get('detailsEn') as string,
-    detailsKg: formData.get('detailsKg') as string,
-    iconName: (formData.get('iconName') as string) || 'Map',
-    imageUrl: formData.get('imageUrl') as string,
-    category: (formData.get('category') as string) || 'Classic',
+    titleRu: s('titleRu'),
+    titleEn: s('titleEn'),
+    titleKg: s('titleKg'),
+    descRu: s('descRu'),
+    descEn: s('descEn'),
+    descKg: s('descKg'),
+    detailsRu: s('detailsRu'),
+    detailsEn: s('detailsEn'),
+    detailsKg: s('detailsKg'),
+    iconName: s('iconName') || 'Map',
+    imageUrl: s('imageUrl'),
+    category: s('category') || 'Classic',
   };
 
   const parsed = serviceSchema.safeParse(raw);
   if (!parsed.success) {
-    const msg = parsed.error.issues[0]?.message ?? 'Некорректные данные';
-    return { success: false, error: msg };
+    const issue = parsed.error.issues[0];
+    const field = issue?.path?.join('.') ?? '';
+    const msg = issue?.message ?? 'Некорректные данные';
+    return { success: false, error: field ? `${field}: ${msg}` : msg };
   }
 
   try {
@@ -116,7 +123,7 @@ export async function updateService(id: string, formData: FormData) {
 
     revalidatePath('/', 'layout');
     revalidatePath('/[locale]', 'layout');
-    revalidatePath('/admin/services', 'page');
+    revalidatePath('/system/services', 'page');
     return { success: true };
   } catch (error) {
     console.error('Failed to update service:', error);
@@ -139,7 +146,7 @@ export async function deleteService(id: string) {
 
     revalidatePath('/', 'layout');
     revalidatePath('/[locale]', 'layout');
-    revalidatePath('/admin/services', 'page');
+    revalidatePath('/system/services', 'page');
     return { success: true };
   } catch (error) {
     console.error('Failed to delete service:', error);

@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import Image from 'next/image';
-import { ArrowLeft, ArrowUpRight, Phone, Mail, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, Phone, ChevronRight, MessageSquare } from 'lucide-react';
 import CallbackModal from './modals/CallbackModal';
 
 interface Project {
@@ -84,9 +84,9 @@ export default function ProjectDetailClient({
           </h1>
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-xs text-gray-400 font-medium">
-            <Link href={`/${locale}`} className="hover:text-[#206946] transition-colors">Главная</Link>
+            <Link href="/" className="hover:text-[#206946] transition-colors">Главная</Link>
             <ChevronRight className="w-3 h-3" />
-            <Link href={`/${locale}#projects`} className="hover:text-[#206946] transition-colors">Проекты</Link>
+            <Link href="/#projects" className="hover:text-[#206946] transition-colors">Проекты</Link>
             <ChevronRight className="w-3 h-3" />
             <span className="text-primary-dark font-semibold">{title}</span>
           </nav>
@@ -136,7 +136,7 @@ export default function ProjectDetailClient({
                     return (
                       <li key={p.id}>
                         <Link
-                          href={`/${locale}/projects/${p.id}`}
+                          href={`/projects/${p.id}`}
                           className={`block px-5 py-3 text-sm font-medium border-b border-gray-50 transition-colors ${
                             isActive
                               ? 'text-[#206946] font-bold'
@@ -161,13 +161,13 @@ export default function ProjectDetailClient({
                 <Phone className="w-4 h-4" />
                 Заказать звонок
               </button>
-              <Link
-                href={`/${locale}#contact`}
+              <button
+                onClick={() => setIsCallbackOpen(true)}
                 className="flex items-center gap-3 w-full px-5 py-4 border border-gray-100 rounded-sm text-sm font-bold text-primary-dark hover:border-[#206946] hover:text-[#206946] transition-all"
               >
-                <Mail className="w-4 h-4" />
+                <MessageSquare className="w-4 h-4" />
                 Задать вопрос
-              </Link>
+              </button>
             </div>
           </aside>
 
@@ -251,7 +251,7 @@ export default function ProjectDetailClient({
                   {t('next_project')}
                 </p>
                 <Link
-                  href={`/${locale}/projects/${nextProject.id}`}
+                  href={`/projects/${nextProject.id}`}
                   className="group inline-flex items-center gap-4 text-xl md:text-3xl font-bold text-primary-dark hover:text-[#206946] uppercase tracking-tight transition-colors"
                 >
                   {getLocalized(nextProject, 'title')}

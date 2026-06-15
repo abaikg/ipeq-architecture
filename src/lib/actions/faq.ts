@@ -1,4 +1,4 @@
-'use server';
+﻿'use server';
 
 import prisma from '@/lib/db/prisma';
 import { revalidatePath } from 'next/cache';
@@ -42,7 +42,7 @@ export async function createFaq(formData: FormData) {
       },
     });
 
-    revalidatePath('/admin/faq');
+    revalidatePath('/system/faq');
     return { success: true };
   } catch (error) {
     console.error('Failed to create faq:', error);
@@ -77,7 +77,7 @@ export async function updateFaq(id: string, formData: FormData) {
       },
     });
 
-    revalidatePath('/admin/faq');
+    revalidatePath('/system/faq');
     return { success: true };
   } catch (error) {
     console.error('Failed to update faq:', error);
@@ -88,7 +88,7 @@ export async function updateFaq(id: string, formData: FormData) {
 export async function deleteFaq(id: string) {
   try {
     await prisma.faq.delete({ where: { id } });
-    revalidatePath('/admin/faq');
+    revalidatePath('/system/faq');
     return { success: true };
   } catch (error) {
     console.error('Failed to delete faq:', error);
@@ -106,7 +106,7 @@ export async function toggleFaqPublished(id: string) {
       data: { published: !item.published },
     });
 
-    revalidatePath('/admin/faq');
+    revalidatePath('/system/faq');
     return { success: true };
   } catch (error) {
     console.error('Failed to toggle faq:', error);

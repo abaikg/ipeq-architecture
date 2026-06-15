@@ -1,4 +1,4 @@
-'use server';
+﻿'use server';
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -39,11 +39,11 @@ export async function loginAction(
     path: '/',
   });
 
-  redirect('/admin');
+  redirect('/system');
 }
 
 export async function logoutAction(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE);
-  redirect('/admin/login');
+  redirect('/system/login');
 }

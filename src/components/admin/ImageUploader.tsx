@@ -1,12 +1,12 @@
 'use client';
 
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useEffect } from 'react';
 import { UploadCloud, X, ImageIcon, Loader2, AlertTriangle, ImagePlus } from 'lucide-react';
 
 type Props = {
-  /** Current image URL (controlled). */
+  /** Current image URL (controlled) — always a server-side URL, never a blob:. */
   value: string | null | undefined;
-  /** Called with the new image URL after a successful upload, or null after removal. */
+  /** Called with the new public image URL after a successful upload, or null after removal. */
   onChange: (url: string | null) => void;
   /** Hidden input name (so the value is included in <form> submissions). */
   name?: string;
@@ -43,6 +43,24 @@ export default function ImageUploader({
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Instant local blob preview while the file is being uploaded.
+  // This is NEVER passed to the parent — only `value` (server URL) is.
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  // Revoke blob URL on unmount to avoid memory leaks
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The URL that the <img> element renders:
+  //   • during upload  → blob preview (instant feedback)
+  //   • after upload   → server URL from parent (value)
+  //   • no image       → null
+  const displayUrl = previewUrl ?? value ?? null;
+
   const labelTone = dark ? 'text-white/60' : 'text-gray-500';
   const hintTone = dark ? 'text-white/40' : 'text-gray-400';
   const dropBg = dark
@@ -68,18 +86,24 @@ export default function ImageUploader({
   const uploadFile = useCallback(
     async (file: File) => {
       setError(null);
+
       const validationError = validate(file);
       if (validationError) {
         setError(validationError);
         return;
       }
 
+      // 1. Show instant local blob preview immediately
+      const blob = URL.createObjectURL(file);
+      setPreviewUrl(blob);
       setIsUploading(true);
+
       try {
         const fd = new FormData();
         fd.append('file', file);
         const res = await fetch('/api/upload', { method: 'POST', body: fd });
         const data = await res.json().catch(() => ({}));
+
         if (res.status === 429) {
           const retry = res.headers.get('Retry-After');
           throw new Error(
@@ -89,18 +113,24 @@ export default function ImageUploader({
         if (!res.ok || !data.success) {
           throw new Error(data.error || 'Не удалось загрузить файл');
         }
-        // Best-effort cleanup of the previous file
-        if (value && value.startsWith('/uploads/')) {
-          fetch(`/api/upload?url=${encodeURIComponent(value)}`, { method: 'DELETE' }).catch(() => {});
-        }
+
+        // 2. Upload succeeded — replace blob preview with server URL
+        URL.revokeObjectURL(blob);
+        setPreviewUrl(null);
+        // NOTE: previous file cleanup happens in the server action on save,
+        // NOT here — abandoning the edit would otherwise orphan the DB row.
         onChange(data.url as string);
       } catch (e: any) {
+        // 3. Upload failed — clear preview, keep previous value intact
+        URL.revokeObjectURL(blob);
+        setPreviewUrl(null);
         setError(e?.message || 'Ошибка загрузки');
+        // Do NOT call onChange(null) — keep the existing image if there was one
       } finally {
         setIsUploading(false);
       }
     },
-    [onChange, validate, value]
+    [onChange, validate]
   );
 
   const handleFiles = (files: FileList | null) => {
@@ -109,11 +139,12 @@ export default function ImageUploader({
   };
 
   const handleRemove = () => {
-    if (value && value.startsWith('/uploads/')) {
-      fetch(`/api/upload?url=${encodeURIComponent(value)}`, { method: 'DELETE' }).catch(() => {});
-    }
+    // Don't delete the file from disk here — the server action handles
+    // cleanup on save. Premature deletion orphans the DB row if the user
+    // abandons the form.
     onChange(null);
     setError(null);
+    setPreviewUrl(null);
     if (inputRef.current) inputRef.current.value = '';
   };
 
@@ -125,7 +156,8 @@ export default function ImageUploader({
         </label>
       )}
 
-      {/* Hidden input so the URL is submitted with <form> if `name` is passed */}
+      {/* Hidden input so the server URL is submitted with <form> if `name` is passed.
+          Uses `value` (server URL), NOT the blob preview. */}
       {name && <input type="hidden" name={name} value={value || ''} />}
 
       <input
@@ -137,7 +169,7 @@ export default function ImageUploader({
         onChange={(e) => handleFiles(e.target.files)}
       />
 
-      {value ? (
+      {displayUrl ? (
         <div
           className={`relative ${aspect} w-full overflow-hidden rounded-2xl border ${
             dark ? 'border-white/10 bg-black/20' : 'border-gray-200 bg-gray-50'
@@ -145,7 +177,7 @@ export default function ImageUploader({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={value}
+            src={displayUrl}
             alt="Превью"
             className="absolute inset-0 w-full h-full object-cover"
             loading="lazy"
@@ -153,29 +185,38 @@ export default function ImageUploader({
               (e.target as HTMLImageElement).style.opacity = '0.2';
             }}
           />
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100">
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              disabled={disabled || isUploading}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-primary-dark text-[10px] font-black uppercase tracking-widest shadow-lg hover:bg-primary-base hover:text-white transition-colors disabled:opacity-50"
-            >
-              <ImagePlus size={14} />
-              Заменить
-            </button>
-            <button
-              type="button"
-              onClick={handleRemove}
-              disabled={disabled || isUploading}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500 text-white text-[10px] font-black uppercase tracking-widest shadow-lg hover:bg-rose-600 transition-colors disabled:opacity-50"
-            >
-              <X size={14} />
-              Удалить
-            </button>
-          </div>
+
+          {/* Hover overlay with Replace / Remove buttons — hidden while uploading */}
+          {!isUploading && (
+            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100">
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                disabled={disabled}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-primary-dark text-[10px] font-black uppercase tracking-widest shadow-lg hover:bg-primary-base hover:text-white transition-colors disabled:opacity-50"
+              >
+                <ImagePlus size={14} />
+                Заменить
+              </button>
+              <button
+                type="button"
+                onClick={handleRemove}
+                disabled={disabled}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500 text-white text-[10px] font-black uppercase tracking-widest shadow-lg hover:bg-rose-600 transition-colors disabled:opacity-50"
+              >
+                <X size={14} />
+                Удалить
+              </button>
+            </div>
+          )}
+
+          {/* Upload progress overlay */}
           {isUploading && (
-            <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+            <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center gap-3">
               <Loader2 size={28} className="text-white animate-spin" />
+              <span className="text-white/80 text-[10px] font-black uppercase tracking-widest">
+                Загрузка...
+              </span>
             </div>
           )}
         </div>
@@ -200,7 +241,10 @@ export default function ImageUploader({
         >
           {isUploading ? (
             <>
-              <Loader2 size={28} className={dark ? 'text-white/70 animate-spin' : 'text-primary-base animate-spin'} />
+              <Loader2
+                size={28}
+                className={dark ? 'text-white/70 animate-spin' : 'text-primary-base animate-spin'}
+              />
               <span className={`text-[10px] font-black uppercase tracking-widest ${labelTone}`}>
                 Загрузка...
               </span>
@@ -229,8 +273,10 @@ export default function ImageUploader({
   );
 }
 
+// ─── GalleryUploader ───────────────────────────────────────────────────────────
 /**
  * Multi-image gallery uploader. Manages an ordered list of URLs.
+ * Shows instant blob previews while files are uploading.
  */
 export function GalleryUploader({
   value,
@@ -248,6 +294,16 @@ export function GalleryUploader({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Blob preview URLs for files currently being uploaded
+  const [pendingBlobs, setPendingBlobs] = useState<string[]>([]);
+
+  // Revoke all pending blobs on unmount
+  useEffect(() => {
+    return () => {
+      pendingBlobs.forEach((b) => URL.revokeObjectURL(b));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -259,7 +315,11 @@ export function GalleryUploader({
       return;
     }
 
+    // Show instant blob previews for all selected files
+    const blobs = toUpload.map((f) => URL.createObjectURL(f));
+    setPendingBlobs(blobs);
     setIsUploading(true);
+
     const uploaded: string[] = [];
     for (const file of toUpload) {
       if (!ALLOWED.includes(file.type)) {
@@ -280,18 +340,24 @@ export function GalleryUploader({
         /* skip */
       }
     }
+
+    // Revoke all blob URLs and replace with confirmed server URLs
+    blobs.forEach((b) => URL.revokeObjectURL(b));
+    setPendingBlobs([]);
+
     if (uploaded.length > 0) onChange([...value, ...uploaded]);
     setIsUploading(false);
     if (inputRef.current) inputRef.current.value = '';
   };
 
   const removeAt = (idx: number) => {
-    const url = value[idx];
-    if (url && url.startsWith('/uploads/')) {
-      fetch(`/api/upload?url=${encodeURIComponent(url)}`, { method: 'DELETE' }).catch(() => {});
-    }
+    // Disk cleanup is handled in the server action on save (it diffs old
+    // vs. new gallery and removes orphans). Don't delete here.
     onChange(value.filter((_, i) => i !== idx));
   };
+
+  // All URLs to display: confirmed server URLs + in-progress blobs
+  const displayUrls = [...value, ...pendingBlobs];
 
   return (
     <div className="space-y-3">
@@ -305,27 +371,45 @@ export function GalleryUploader({
       />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-        {value.map((url, idx) => (
-          <div
-            key={`${url}-${idx}`}
-            className={`relative aspect-square rounded-2xl overflow-hidden border ${
-              dark ? 'border-white/10 bg-black/20' : 'border-gray-200 bg-gray-50'
-            } group`}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={url} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-            <button
-              type="button"
-              onClick={() => removeAt(idx)}
-              className="absolute top-2 right-2 w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-              aria-label="Удалить"
+        {displayUrls.map((url, idx) => {
+          const isBlob = url.startsWith('blob:');
+          const isConfirmed = idx < value.length;
+          return (
+            <div
+              key={`${url}-${idx}`}
+              className={`relative aspect-square rounded-2xl overflow-hidden border ${
+                dark ? 'border-white/10 bg-black/20' : 'border-gray-200 bg-gray-50'
+              } group`}
             >
-              <X size={14} />
-            </button>
-          </div>
-        ))}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={url}
+                alt=""
+                className="absolute inset-0 w-full h-full object-cover"
+                loading="lazy"
+              />
+              {/* Uploading indicator for pending blobs */}
+              {isBlob && (
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                  <Loader2 size={20} className="text-white animate-spin" />
+                </div>
+              )}
+              {/* Remove button — only for confirmed server URLs */}
+              {isConfirmed && (
+                <button
+                  type="button"
+                  onClick={() => removeAt(idx)}
+                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                  aria-label="Удалить"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+          );
+        })}
 
-        {value.length < maxFiles && (
+        {displayUrls.length < maxFiles && (
           <button
             type="button"
             onClick={() => inputRef.current?.click()}

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { ReactNode, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -20,12 +20,12 @@ import { logoutAction } from '@/lib/actions/auth';
 import AdminProviders from './AdminUI';
 
 const NAV_ITEMS = [
-  { href: '/admin', icon: LayoutDashboard, label: 'Дашборд' },
-  { href: '/admin/projects', icon: Briefcase, label: 'Проекты' },
-  { href: '/admin/categories', icon: FolderTree, label: 'Категории' },
-  { href: '/admin/content', icon: FileText, label: 'Контент сайта' },
-  { href: '/admin/services', icon: Settings, label: 'Услуги' },
-  { href: '/admin/preview', icon: Eye, label: 'Просмотр сайта' },
+  { href: '/system', icon: LayoutDashboard, label: 'Дашборд' },
+  { href: '/system/projects', icon: Briefcase, label: 'Проекты' },
+  { href: '/system/categories', icon: FolderTree, label: 'Категории' },
+  { href: '/system/content', icon: FileText, label: 'Контент сайта' },
+  { href: '/system/services', icon: Settings, label: 'Услуги' },
+  { href: '/system/preview', icon: Eye, label: 'Просмотр сайта' },
 ] as const;
 
 export default function AdminShell({ children }: { children: ReactNode }) {
@@ -53,7 +53,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   }, [drawerOpen]);
 
   const currentLabel = NAV_ITEMS.find((n) =>
-    n.href === '/admin' ? pathname === '/admin' : pathname.startsWith(n.href)
+    n.href === '/system' ? pathname === '/system' : pathname.startsWith(n.href)
   )?.label;
 
   return (
@@ -107,7 +107,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =
-              item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
+              item.href === '/system' ? pathname === '/system' : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
@@ -127,7 +127,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
         <div className="p-4 border-t border-white/5 space-y-2">
           <Link
-            href="/admin/add-project"
+            href="/system/add-project"
             className="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary-base text-white hover:bg-primary-light transition-all shadow-lg shadow-primary-base/20"
           >
             <PlusCircle size={20} className="flex-shrink-0" />

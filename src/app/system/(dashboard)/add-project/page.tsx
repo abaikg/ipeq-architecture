@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -58,7 +58,7 @@ export default function AddProjectPage() {
       const res = await createProject(payload);
       if (res.success) {
         setStatus({ type: 'success', message: 'Проект успешно создан!' });
-        setTimeout(() => router.push('/admin/projects'), 1200);
+        setTimeout(() => router.push('/system/projects'), 1200);
       } else {
         setStatus({ type: 'error', message: res.error || 'Произошла ошибка' });
       }
@@ -77,7 +77,7 @@ export default function AddProjectPage() {
           <p className="text-gray-500 font-medium text-sm">Создание нового кейса в портфолио</p>
         </div>
         <Link
-          href="/admin/projects"
+          href="/system/projects"
           className="p-4 rounded-2xl bg-white border border-gray-100 text-gray-400 hover:text-primary-dark transition-all shadow-sm"
         >
           <X size={24} />
@@ -140,7 +140,7 @@ export default function AddProjectPage() {
               <h2 className="text-sm font-black uppercase tracking-widest">Категория</h2>
             </div>
             <Link
-              href="/admin/categories"
+              href="/system/categories"
               className="text-xs font-bold text-primary-base hover:underline uppercase tracking-widest"
             >
               Управление категориями

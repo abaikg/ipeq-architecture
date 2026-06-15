@@ -1,4 +1,4 @@
-'use server';
+﻿'use server';
 
 import prisma from '@/lib/db/prisma';
 import { revalidatePath } from 'next/cache';
@@ -43,8 +43,8 @@ export async function updateLeadStatus(id: string, status: LeadStatus) {
 
   try {
     await prisma.lead.update({ where: { id }, data: { status } });
-    revalidatePath('/admin/leads');
-    revalidatePath('/admin');
+    revalidatePath('/system/leads');
+    revalidatePath('/system');
     return { success: true };
   } catch (error) {
     console.error('Failed to update lead status:', error);
@@ -55,8 +55,8 @@ export async function updateLeadStatus(id: string, status: LeadStatus) {
 export async function deleteLead(id: string) {
   try {
     await prisma.lead.delete({ where: { id } });
-    revalidatePath('/admin/leads');
-    revalidatePath('/admin');
+    revalidatePath('/system/leads');
+    revalidatePath('/system');
     return { success: true };
   } catch (error) {
     console.error('Failed to delete lead:', error);

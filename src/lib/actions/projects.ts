@@ -1,4 +1,4 @@
-'use server';
+﻿'use server';
 
 import prisma from '@/lib/db/prisma';
 import { revalidatePath } from 'next/cache';
@@ -100,8 +100,8 @@ export async function createProject(data: unknown) {
       return created;
     });
 
-    revalidatePath('/admin/projects');
-    revalidatePath('/');
+    revalidatePath('/system/projects');
+    revalidatePath('/', 'layout');
     return { success: true, id: project.id };
   } catch (error: any) {
     console.error('Failed to create project:', error);
@@ -167,9 +167,9 @@ export async function updateProject(id: string, data: unknown) {
     const orphans = previousGallery.filter((u) => !newGallerySet.has(u));
     if (orphans.length) await deleteUploadedFiles(orphans);
 
-    revalidatePath('/admin/projects');
+    revalidatePath('/system/projects');
     revalidatePath(`/projects/${id}`);
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
     return { success: true };
   } catch (error: any) {
     console.error('Failed to update project:', error);
@@ -198,8 +198,8 @@ export async function deleteProject(id: string) {
       await deleteUploadedFiles(urls);
     }
 
-    revalidatePath('/admin/projects');
-    revalidatePath('/');
+    revalidatePath('/system/projects');
+    revalidatePath('/', 'layout');
     return { success: true };
   } catch (error) {
     console.error('Failed to delete project:', error);

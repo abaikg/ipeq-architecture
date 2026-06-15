@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Globe, Phone, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { InstagramIcon } from '../ui/InstagramIcon';
 import CallbackModal from '../modals/CallbackModal';
 
 export default function Header({ settings }: { settings?: any }) {
@@ -119,6 +120,21 @@ export default function Header({ settings }: { settings?: any }) {
                     ))}
                   </div>
                 </div>
+
+                {settings?.instagram && (
+                  <div className="space-y-3">
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.3em]">Социальные сети</p>
+                    <a
+                      href={`https://instagram.com/${settings.instagram.replace('@', '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2.5 text-sm font-bold text-[#17212b] hover:text-[#206946] transition-colors"
+                    >
+                      <InstagramIcon size={18} className="text-[#206946]" />
+                      <span>Instagram</span>
+                    </a>
+                  </div>
+                )}
                 
                 <button
                   onClick={() => {
